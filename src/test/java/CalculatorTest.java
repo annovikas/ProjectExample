@@ -1,94 +1,84 @@
 import org.junit.jupiter.api.Test;
-import pageobjects.CalculatorPage;
+import org.openqa.selenium.By;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import java.time.Duration;
+import pageobjects.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class CalculatorTest extends BaseTest {
 
     CalculatorPage calculatorPage;
+    WebDriverWait wait;
+
+    void login() {
+        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        String username = "Test" + System.currentTimeMillis();
+        String password = "Test1234!";
+
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.clickRegisterButton();
+        wait.until(ExpectedConditions.urlContains("/register"));
+
+        RegistrationPage registrationPage = new RegistrationPage(driver);
+        registrationPage.registerAs(username, username + "@test.lt", password, password);
+        wait.until(ExpectedConditions.not(ExpectedConditions.urlContains("/register")));
+
+        driver.get(BASE_URL + "/login");
+        wait.until(ExpectedConditions.urlContains("/login"));
+        loginPage = new LoginPage(driver);
+        loginPage.loginAs(username, password);
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("nav.navbar")));
+    }
 
     @Test
     void additionTest() {
+        login();
         calculatorPage = new CalculatorPage(driver);
+        calculatorPage.calculate("2", "3", "Addition");
 
-        calculatorPage.typeNumber1("2");
-        calculatorPage.typeNumber2("3");
-        calculatorPage.selectOperation("+");
-        calculatorPage.clickCalculate();
-
-        // ASSERT: 2 + 3 = 5
-        assertThat(calculatorPage.getResult()).isEqualTo("5");
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector(".calculateContainer h1")));
+        assertThat(calculatorPage.getResult()).isEqualTo("2 + 3 = 5");
     }
 
     @Test
     void subtractionTest() {
+        login();
         calculatorPage = new CalculatorPage(driver);
+        calculatorPage.calculate("10", "4", "Subtraction");
 
-        calculatorPage.typeNumber1("10");
-        calculatorPage.typeNumber2("4");
-        calculatorPage.selectOperation("-");
-        calculatorPage.clickCalculate();
-
-        // ASSERT: 10 - 4 = 6
-        assertThat(calculatorPage.getResult()).isEqualTo("6");
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector(".calculateContainer h1")));
+        assertThat(calculatorPage.getResult()).isEqualTo("10 - 4 = 6");
     }
 
     @Test
     void multiplicationTest() {
+        login();
         calculatorPage = new CalculatorPage(driver);
+        calculatorPage.calculate("7", "8", "Multiplication");
 
-        calculatorPage.typeNumber1("7");
-        calculatorPage.typeNumber2("8");
-        calculatorPage.selectOperation("*");
-        calculatorPage.clickCalculate();
-
-        // ASSERT: 7 * 8 = 56
-        assertThat(calculatorPage.getResult()).isEqualTo("56");
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector(".calculateContainer h1")));
+        assertThat(calculatorPage.getResult()).isEqualTo("7 * 8 = 56");
     }
 
     @Test
     void divisionTest() {
+        login();
         calculatorPage = new CalculatorPage(driver);
+        calculatorPage.calculate("20", "4", "Division");
 
-        calculatorPage.typeNumber1("20");
-        calculatorPage.typeNumber2("4");
-        calculatorPage.selectOperation("/");
-        calculatorPage.clickCalculate();
-
-        // ASSERT: 20 / 4 = 5
-        assertThat(calculatorPage.getResult()).isEqualTo("5");
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector(".calculateContainer h1")));
+        assertThat(calculatorPage.getResult()).isEqualTo("20 / 4 = 5");
     }
 
     @Test
     void divisionByZeroTest() {
+        login();
         calculatorPage = new CalculatorPage(driver);
+        calculatorPage.calculate("10", "0", "Division");
 
-        calculatorPage.typeNumber1("10");
-        calculatorPage.typeNumber2("0");
-        calculatorPage.selectOperation("/");
-        calculatorPage.clickCalculate();
-
-        // ASSERT: rodomas klaidos pranešimas arba "Infinity" / "Error"
-        // Egzamine pasitikslink ką aplikacija rodo ir pakeisk:
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector(".error-message")));
         assertThat(calculatorPage.isErrorMessageDisplayed()).isTrue();
-    }
-
-    @Test
-    void clearTest() {
-        calculatorPage = new CalculatorPage(driver);
-
-        calculatorPage.typeNumber1("5");
-        calculatorPage.typeNumber2("5");
-        calculatorPage.selectOperation("+");
-        calculatorPage.clickCalculate();
-
-        // Patikrinam, kad rezultatas buvo
-        assertThat(calculatorPage.getResult()).isEqualTo("10");
-
-        // Spaudžiam Clear
-        calculatorPage.clickClear();
-
-        // ASSERT: rezultato laukas tuščias
-        assertThat(calculatorPage.getResult()).isEmpty();
     }
 }

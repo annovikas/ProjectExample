@@ -6,48 +6,40 @@ import org.openqa.selenium.support.FindBy;
 
 public class HomePage extends BasePage {
 
-    // Locator'ius pakeisk pagal egzamino aplikaciją (F12 -> Inspect)
-    @FindBy(linkText = "Login")
-    private WebElement loginLink;
+    @FindBy(css = "nav.navbar")
+    private WebElement navbar;
 
-    @FindBy(linkText = "Register")
-    private WebElement registerLink;
+    @FindBy(css = ".user-info span:first-child")
+    private WebElement usernameSpan;
 
-    @FindBy(linkText = "Logout")
-    private WebElement logoutLink;
+    @FindBy(css = "form[action='/logout'] button[type='submit']")
+    private WebElement signOutButton;
 
-    @FindBy(css = ".welcome-message")
-    private WebElement welcomeMessage;
+    @FindBy(css = "form[action='/numbers'] button")
+    private WebElement calculationsButton;
+
 
     public HomePage(WebDriver driver) {
         super(driver);
     }
 
-    public void clickLoginLink() {
-        loginLink.click();
-    }
-
-    public void clickRegisterLink() {
-        registerLink.click();
-    }
-
-    public void clickLogoutLink() {
-        logoutLink.click();
-    }
-
     public boolean isLoggedIn() {
         try {
-            return welcomeMessage.isDisplayed();
+            return navbar.isDisplayed();
         } catch (Exception e) {
             return false;
         }
     }
 
-    public boolean isLoginLinkVisible() {
-        try {
-            return loginLink.isDisplayed();
-        } catch (Exception e) {
-            return false;
-        }
+    public String getUsernameText() {
+        return usernameSpan.getText();
+    }
+
+    public void clickSignOut() {
+        signOutButton.click();
+    }
+
+    public void clickCalculations() {
+        calculationsButton.click();
     }
 }

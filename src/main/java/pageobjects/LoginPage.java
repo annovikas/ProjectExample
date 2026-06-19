@@ -6,15 +6,17 @@ import org.openqa.selenium.support.FindBy;
 
 public class LoginPage extends BasePage {
 
-    // Locator'ius pakeisk pagal egzamino aplikaciją
-    @FindBy(css = "#username")
+    @FindBy(name = "username")
     private WebElement usernameInput;
 
-    @FindBy(css = "#password")
+    @FindBy(name = "password")
     private WebElement passwordInput;
 
-    @FindBy(css = "button[type='submit']")
+    @FindBy(css = "form[action='/loginUser'] button[type='submit']")
     private WebElement loginButton;
+
+    @FindBy(css = "form[action='/register'] button[type='submit']")
+    private WebElement registerButton;
 
     public LoginPage(WebDriver driver) {
         super(driver);
@@ -30,5 +32,15 @@ public class LoginPage extends BasePage {
 
     public void clickLoginButton() {
         loginButton.click();
+    }
+
+    public void clickRegisterButton() {
+        registerButton.click();
+    }
+
+    public void loginAs(String username, String password) {
+        typeUsername(username);
+        typePassword(password);
+        clickLoginButton();
     }
 }

@@ -4,25 +4,25 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 
+import java.time.Duration;
+
 public class BaseTest {
 
-    WebDriver driver;
+    protected WebDriver driver;
+    protected static final String BASE_URL = "http://localhost:8080";
 
     @BeforeEach
     void setUp() {
         ChromeOptions options = new ChromeOptions();
-        // headless rezimas (jei reikia paleisti be langs):
-        // options.addArguments("--headless=new");
         options.setAcceptInsecureCerts(true);
         driver = new ChromeDriver(options);
         driver.manage().window().maximize();
-
-        // EGZAMINE: pakeisk URL pagal aplikaciją
-        driver.get("http://localhost:8080");
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+        driver.get(BASE_URL + "/login");
     }
 
     @AfterEach
     void tearDown() {
-        driver.quit();
+        if (driver != null) driver.quit();
     }
 }

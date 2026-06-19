@@ -1,44 +1,49 @@
 import org.junit.jupiter.api.Test;
-import pageobjects.HomePage;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import java.time.Duration;
+import pageobjects.LoginPage;
 import pageobjects.RegistrationPage;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static utils.DataGenerator.*;
 
 public class RegistrationTest extends BaseTest {
 
-    HomePage homePage;
-    RegistrationPage registrationPage;
-
     @Test
-    void registrationTest() {
-        homePage = new HomePage(driver);
-        registrationPage = new RegistrationPage(driver);
+    void registrationTest_success() {
+        String username = "Test" + System.currentTimeMillis();
+        String password = "Test1234!";
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 
-        homePage.clickRegisterLink();
-        registrationPage.typeUsername(generateUsername());
-        registrationPage.typeEmail(generateEmail());
-        registrationPage.typePassword(generatePassword());
-        registrationPage.typeConfirmPassword(generatePassword());
-        registrationPage.clickRegisterButton();
+        // 1. Iš login einame į register
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.clickRegisterButton();
+        wait.until(ExpectedConditions.urlContains("/register"));
 
-        // ASSERT: po registracijos vartotojas prisijungęs (arba persiunčia į login)
-        assertThat(homePage.isLoggedIn()).isTrue();
+        // 2. Užpildom formą
+        RegistrationPage registrationPage = new RegistrationPage(driver);
+        registrationPage.registerAs(username, username + "@test.lt", password, password);
+
+        // 3. Patikrinam, kad nukreipė į login po sėkmingos registracijos
+        wait.until(ExpectedConditions.urlContains("/login"));
+        assertThat(driver.getCurrentUrl()).contains("/login");
     }
 
     @Test
-    void registrationTestPasswordsDontMatch() {
-        homePage = new HomePage(driver);
-        registrationPage = new RegistrationPage(driver);
+    void registrationTest_passwordsDontMatch() {
+        String username = "Test" + System.currentTimeMillis();
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 
-        homePage.clickRegisterLink();
-        registrationPage.typeUsername(generateUsername());
-        registrationPage.typeEmail(generateEmail());
-        registrationPage.typePassword("Test1234!");
-        registrationPage.typeConfirmPassword("Kitoks1234!");
-        registrationPage.clickRegisterButton();
+        // 1. Iš login einame į register
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.clickRegisterButton();
+        wait.until(ExpectedConditions.urlContains("/register"));
 
-        // ASSERT: rodoma klaida apie nesutampančius slaptažodžius
+        // 2. Užpildom formą su nesutampančiais slaptažodžiais
+        RegistrationPage registrationPage = new RegistrationPage(driver);
+        registrationPage.registerAs(username, username + "@test.lt", "Test1234!", "Kitoks1234!");
+
+        // 3. Patikrinam, kad rodoma klaida
         assertThat(registrationPage.isErrorMessageDisplayed()).isTrue();
     }
 }

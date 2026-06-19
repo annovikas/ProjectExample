@@ -6,16 +6,16 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 
 public class BasePage {
+
     protected WebDriver driver;
+
+    @FindBy(css = ".error-message-login, .error-message")
+    private WebElement errorMessage;
 
     public BasePage(WebDriver driver) {
         this.driver = driver;
         PageFactory.initElements(driver, this);
     }
-
-    // Bendras klaidos pranešimo elementas (egzamine pakeisk locator'ių pagal aplikaciją)
-    @FindBy(css = ".alert-danger")
-    private WebElement errorMessage;
 
     public boolean isErrorMessageDisplayed() {
         try {
@@ -26,6 +26,10 @@ public class BasePage {
     }
 
     public String getErrorMessageText() {
-        return errorMessage.getText();
+        try {
+            return errorMessage.getText();
+        } catch (Exception e) {
+            return "";
+        }
     }
 }

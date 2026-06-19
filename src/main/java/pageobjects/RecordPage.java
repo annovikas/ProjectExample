@@ -1,6 +1,7 @@
 package pageobjects;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -9,74 +10,52 @@ import java.util.List;
 
 public class RecordPage extends BasePage {
 
-    // Locator'ius pakeisk pagal egzamino aplikaciją
-    @FindBy(css = "#title")
-    private WebElement titleInput;
-
-    @FindBy(css = "#content")
-    private WebElement contentInput;
-
-    @FindBy(css = "button#save")
-    private WebElement saveButton;
-
-    @FindBy(css = "#search")
-    private WebElement searchInput;
-
-    @FindBy(css = "button#searchButton")
-    private WebElement searchButton;
-
-    @FindBy(css = ".record-row")
+    @FindBy(css = "table tbody tr")
     private List<WebElement> recordRows;
 
     public RecordPage(WebDriver driver) {
         super(driver);
     }
 
-    public void typeTitle(String title) {
-        titleInput.clear();
-        titleInput.sendKeys(title);
-    }
-
-    public void typeContent(String content) {
-        contentInput.clear();
-        contentInput.sendKeys(content);
-    }
-
-    public void clickSaveButton() {
-        saveButton.click();
-    }
-
-    public void typeSearch(String query) {
-        searchInput.clear();
-        searchInput.sendKeys(query);
-    }
-
-    public void clickSearchButton() {
-        searchButton.click();
-    }
-
     public int getRecordsCount() {
         return recordRows.size();
     }
 
-    public boolean recordExists(String title) {
-        for (WebElement row : recordRows) {
-            if (row.getText().contains(title)) {
-                return true;
-            }
-        }
-        return false;
+    public boolean recordExists(String num1, String operation, String num2, String result) {
+        String xpath = String.format(
+                "//table//tbody//tr[td[1]='%s' and td[2]='%s' and td[3]='%s' and td[4]='%s']",
+                num1, operation, num2, result
+        );
+        return !driver.findElements(By.xpath(xpath)).isEmpty();
     }
 
-    public void clickEditByTitle(String title) {
-        driver.findElement(By.xpath(
-                "//tr[contains(.,'" + title + "')]//button[contains(@class,'edit')]"
-        )).click();
+    private void scrollAndClick(String xpath) {
+        WebElement element = driver.findElement(By.xpath(xpath));
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center'});", element);
+        element.click();
     }
 
-    public void clickDeleteByTitle(String title) {
-        driver.findElement(By.xpath(
-                "//tr[contains(.,'" + title + "')]//button[contains(@class,'delete')]"
-        )).click();
+    public void clickEditByRecord(String num1, String operation, String num2) {
+        String xpath = String.format(
+                "//table//tbody//tr[td[1]='%s' and td[2]='%s' and td[3]='%s']//a[contains(text(),'Edit')]",
+                num1, operation, num2
+        );
+        scrollAndClick(xpath);
+    }
+
+    public void clickDeleteByRecord(String num1, String operation, String num2) {
+        String xpath = String.format(
+                "//table//tbody//tr[td[1]='%s' and td[2]='%s' and td[3]='%s']//a[contains(text(),'Delete')]",
+                num1, operation, num2
+        );
+        scrollAndClick(xpath);
+    }
+
+    public void clickShowByRecord(String num1, String operation, String num2) {
+        String xpath = String.format(
+                "//table//tbody//tr[td[1]='%s' and td[2]='%s' and td[3]='%s']//a[contains(text(),'Show')]",
+                num1, operation, num2
+        );
+        scrollAndClick(xpath);
     }
 }

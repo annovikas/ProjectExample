@@ -1,32 +1,46 @@
 import org.junit.jupiter.api.Test;
-import pageobjects.HomePage;
-import pageobjects.LoginPage;
+import org.openqa.selenium.By;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import java.time.Duration;
+import pageobjects.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class LogoutTest extends BaseTest {
 
-    HomePage homePage;
-    LoginPage loginPage;
-
     @Test
     void logoutTest() {
-        homePage = new HomePage(driver);
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        String username = "Test" + System.currentTimeMillis();
+        String password = "Test1234!";
+
+        // 1. Registracija
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.clickRegisterButton();
+        wait.until(ExpectedConditions.urlContains("/register"));
+
+        RegistrationPage registrationPage = new RegistrationPage(driver);
+        registrationPage.registerAs(username, username + "@test.lt", password, password);
+        wait.until(ExpectedConditions.not(ExpectedConditions.urlContains("/register")));
+
+        // 2. Prisijungimas
+        driver.get(BASE_URL + "/login");
+        wait.until(ExpectedConditions.urlContains("/login"));
         loginPage = new LoginPage(driver);
+        loginPage.loginAs(username, password);
+        wait.until(ExpectedConditions.presenceOfElementLocated(By.cssSelector("nav.navbar")));
 
-        // Pirmiausia prisijungiam
-        homePage.clickLoginLink();
-        loginPage.typeUsername("testuser");
-        loginPage.typePassword("Test1234!");
-        loginPage.clickLoginButton();
-
-        // ASSERT: tikrai prisijungę
+        // 3. Tikrinam, kad prisijungęs
+        HomePage homePage = new HomePage(driver);
         assertThat(homePage.isLoggedIn()).isTrue();
 
-        // Atsijungiam
-        homePage.clickLogoutLink();
+        // 4. Atsijungiam
+        homePage.clickSignOut();
+        wait.until(ExpectedConditions.urlContains("/login"));
 
-        // ASSERT: matomas Login link (vadinasi, atsijungę)
-        assertThat(homePage.isLoginLinkVisible()).isTrue();
+        // 5. Tikrinam, kad atsijungęs (grąžino į login puslapį)
+        assertThat(driver.getCurrentUrl()).contains("/login");
+        assertThat(homePage.isLoggedIn()).isFalse();
     }
 }
